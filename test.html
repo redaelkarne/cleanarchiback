@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Téel Tier List - Test Interface</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        button.danger {
+            background: #e74c3c;
+        }
+
+        button.danger:hover {
+            background: #c0392b;
+        }
+
+        button.success {
+            background: #27ae60;
+        }
+
+        button.success:hover {
+            background: #229954;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .user-info {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .user-info p {
+            margin: 5px 0;
+            color: #555;
+        }
+
+        .logo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .logo-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .logo-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+        }
+
+        .logo-card img {
+            width: 100%;
+            height: 100px;
+            object-fit: contain;
+            margin-bottom: 10px;
+        }
+
+        .logo-card h3 {
+            color: #333;
+            font-size: 16px;
+        }
+
+        .tier-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .tier-S { background: #ff7f7f; }
+        .tier-A { background: #ffbf7f; }
+        .tier-B { background: #ffdf7f; }
+        .tier-C { background: #7fff7f; }
+        .tier-D { background: #7f7fff; }
+
+        .tier-section h3 {
+            color: white;
+            margin-bottom: 10px;
+            font-size: 20px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .tier-items {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tier-item {
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: 600;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .status-badge.paid {
+            background: #27ae60;
+            color: white;
+        }
+
+        .status-badge.unpaid {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        pre {
+            background: #282c34;
+            color: #abb2bf;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 Téel Tier List</h1>
+        <p class="subtitle">Interface de Test - Clean Architecture API</p>
+
+        <div class="nav-buttons">
+            <button onclick="showSection('auth')">🔐 Auth</button>
+            <button onclick="showSection('logos')">🏢 Logos</button>
+            <button onclick="showSection('tierlist')">📊 Tier List</button>
+            <button onclick="showSection('payment')">💳 Paiement</button>
+            <button onclick="showSection('export')">📄 Export PDF</button>
+            <button class="danger" onclick="logout()">🚪 Déconnexion</button>
+        </div>
+
+        <div id="alerts"></div>
+
+        <!-- AUTH SECTION -->
+        <div id="auth" class="section active">
+            <h2>Authentification</h2>
+            
+            <div id="auth-forms">
+                <div class="form-group">
+                    <h3>Inscription</h3>
+                    <input type="email" id="register-email" placeholder="Email">
+                    <input type="text" id="register-username" placeholder="Nom d'utilisateur">
+                    <input type="password" id="register-password" placeholder="Mot de passe">
+                    <button onclick="register()">S'inscrire</button>
+                </div>
+
+                <hr style="margin: 30px 0;">
+
+                <div class="form-group">
+                    <h3>Connexion</h3>
+                    <input type="email" id="login-email" placeholder="Email">
+                    <input type="password" id="login-password" placeholder="Mot de passe">
+                    <button onclick="login()">Se connecter</button>
+                </div>
+            </div>
+
+            <div id="user-profile" class="user-info hidden">
+                <h3>Profil Utilisateur</h3>
+                <div id="user-details"></div>
+            </div>
+        </div>
+
+        <!-- LOGOS SECTION -->
+        <div id="logos" class="section">
+            <h2>Gestion des Logos</h2>
+            
+            <div class="form-group">
+                <label>Ajouter un Logo d'Entreprise (Max 10)</label>
+                <input type="text" id="company-name" placeholder="Ex: Google, Microsoft, Apple...">
+                <button onclick="addLogo()">➕ Ajouter</button>
+            </div>
+
+            <button class="success" onclick="loadLogos()">🔄 Actualiser</button>
+            
+            <div id="logos-list" class="logo-grid"></div>
+        </div>
+
+        <!-- TIER LIST SECTION -->
+        <div id="tierlist" class="section">
+            <h2>Ma Tier List</h2>
+            
+            <div id="payment-warning" class="alert alert-warning">
+                ⚠️ Vous devez effectuer un paiement pour débloquer l'édition de la tier list
+            </div>
+
+            <button class="success" onclick="loadTierList()">🔄 Actualiser</button>
+
+            <div id="tierlist-content"></div>
+
+            <div class="form-group" style="margin-top: 30px;">
+                <h3>Ajouter un Item à la Tier List</h3>
+                <label>Logo ID</label>
+                <input type="number" id="item-logo-id" placeholder="ID du logo">
+                <label>Catégorie</label>
+                <select id="item-category">
+                    <option value="S">S - Top Tier</option>
+                    <option value="A">A - Excellent</option>
+                    <option value="B">B - Bon</option>
+                    <option value="C">C - Moyen</option>
+                    <option value="D">D - Faible</option>
+                </select>
+                <label>Position</label>
+                <input type="number" id="item-position" value="0" placeholder="Position">
+                <button onclick="addTierListItem()">➕ Ajouter à la Tier List</button>
+            </div>
+        </div>
+
+        <!-- PAYMENT SECTION -->
+        <div id="payment" class="section">
+            <h2>Paiement Stripe (Sandbox)</h2>
+            
+            <div class="alert alert-info">
+                💡 Mode Test Stripe - Utilisez les cartes de test Stripe
+            </div>
+
+            <div class="form-group">
+                <label>Prix : 9.99 EUR</label>
+                <p>Ce paiement débloquera l'édition de votre tier list et l'export PDF</p>
+                <button onclick="createPaymentIntent()">💳 Créer un Paiement</button>
+            </div>
+
+            <div id="payment-details" class="hidden">
+                <h3>Détails du Paiement</h3>
+                <pre id="payment-info"></pre>
+                <button class="success" onclick="confirmPayment()">✅ Confirmer le Paiement</button>
+            </div>
+        </div>
+
+        <!-- EXPORT SECTION -->
+        <div id="export" class="section">
+            <h2>Export PDF</h2>
+            
+            <div class="alert alert-warning">
+                ⚠️ L'export PDF nécessite un paiement validé
+            </div>
+
+            <div class="form-group">
+                <label>ID de la Tier List</label>
+                <input type="number" id="export-tierlist-id" placeholder="ID de votre tier list">
+                <button onclick="exportPDF()">📄 Exporter en PDF</button>
+            </div>
+
+            <div id="export-result" class="hidden">
+                <h3>PDF Exporté</h3>
+                <div id="export-details"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8080';
+        let token = localStorage.getItem('token');
+        let currentPaymentIntentId = null;
+
+        // Update auth state on load
+        window.onload = () => {
+            if (token) {
+                loadUserProfile();
+            }
+        };
+
+        function showAlert(message, type = 'info') {
+            const alerts = document.getElementById('alerts');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            alerts.appendChild(alert);
+            setTimeout(() => alert.remove(), 5000);
+        }
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+        }
+
+        async function apiCall(endpoint, method = 'GET', body = null) {
+            const options = {
+                method,
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            };
+
+            if (token) {
+                options.headers['Authorization'] = `Bearer ${token}`;
+            }
+
+            if (body) {
+                options.body = JSON.stringify(body);
+            }
+
+            try {
+                const response = await fetch(`${API_URL}${endpoint}`, options);
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.detail || 'Erreur API');
+                }
+
+                return data;
+            } catch (error) {
+                showAlert(error.message, 'error');
+                throw error;
+            }
+        }
+
+        // AUTH FUNCTIONS
+        async function register() {
+            const email = document.getElementById('register-email').value;
+            const username = document.getElementById('register-username').value;
+            const password = document.getElementById('register-password').value;
+
+            try {
+                const data = await apiCall('/auth/register', 'POST', {
+                    email, username, password
+                });
+                token = data.access_token;
+                localStorage.setItem('token', token);
+                showAlert('Inscription réussie !', 'success');
+                loadUserProfile();
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        async function login() {
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            try {
+                const data = await apiCall('/auth/login', 'POST', {
+                    email, password
+                });
+                token = data.access_token;
+                localStorage.setItem('token', token);
+                showAlert('Connexion réussie !', 'success');
+                loadUserProfile();
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        async function loadUserProfile() {
+            try {
+                const user = await apiCall('/auth/me');
+                document.getElementById('auth-forms').classList.add('hidden');
+                document.getElementById('user-profile').classList.remove('hidden');
+                document.getElementById('user-details').innerHTML = `
+                    <p><strong>Email:</strong> ${user.email}</p>
+                    <p><strong>Username:</strong> ${user.username}</p>
+                    <p><strong>ID:</strong> ${user.id}</p>
+                    <p><strong>Actif:</strong> ${user.is_active ? '✅' : '❌'}</p>
+                `;
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        function logout() {
+            token = null;
+            localStorage.removeItem('token');
+            document.getElementById('auth-forms').classList.remove('hidden');
+            document.getElementById('user-profile').classList.add('hidden');
+            showAlert('Déconnexion réussie', 'info');
+        }
+
+        // LOGO FUNCTIONS
+        async function addLogo() {
+            const companyName = document.getElementById('company-name').value;
+            if (!companyName) {
+                showAlert('Veuillez entrer un nom d\'entreprise', 'warning');
+                return;
+            }
+
+            try {
+                await apiCall('/logos', 'POST', { company_name: companyName });
+                showAlert('Logo ajouté avec succès !', 'success');
+                document.getElementById('company-name').value = '';
+                loadLogos();
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        async function loadLogos() {
+            try {
+                const logos = await apiCall('/logos');
+                const logosList = document.getElementById('logos-list');
+                
+                if (logos.length === 0) {
+                    logosList.innerHTML = '<p>Aucun logo. Ajoutez-en un !</p>';
+                    return;
+                }
+
+                logosList.innerHTML = logos.map(logo => `
+                    <div class="logo-card">
+                        <img src="${logo.logo_url}" 
+                             alt="${logo.company_name}" 
+                             crossorigin="anonymous"
+                             onerror="console.error('Image failed:', '${logo.logo_url}'); this.onerror=null; this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(logo.company_name)}&size=100&background=667eea&color=fff';"
+                             onload="console.log('Image loaded:', '${logo.company_name}')">
+                        <h3>${logo.company_name}</h3>
+                        <p style="color: #999; font-size: 12px;">ID: ${logo.id}</p>
+                        <p style="color: #999; font-size: 10px; word-break: break-all; margin-top: 5px;">
+                            <a href="${logo.logo_url}" target="_blank" style="color: #667eea;">🔗 Voir l'URL</a>
+                        </p>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        // TIER LIST FUNCTIONS
+        async function loadTierList() {
+            try {
+                const tierList = await apiCall('/tierlists/me');
+                const content = document.getElementById('tierlist-content');
+                
+                const statusBadge = tierList.is_paid 
+                    ? '<span class="status-badge paid">✅ Payé</span>'
+                    : '<span class="status-badge unpaid">❌ Non Payé</span>';
+
+                const itemsByCategory = { S: [], A: [], B: [], C: [], D: [] };
+                tierList.items.forEach(item => {
+                    itemsByCategory[item.category].push(item);
+                });
+
+                content.innerHTML = `
+                    <div class="user-info">
+                        <p><strong>Titre:</strong> ${tierList.title} ${statusBadge}</p>
+                        <p><strong>ID:</strong> ${tierList.id}</p>
+                    </div>
+                    ${['S', 'A', 'B', 'C', 'D'].map(cat => `
+                        <div class="tier-section tier-${cat}">
+                            <h3>Tier ${cat}</h3>
+                            <div class="tier-items">
+                                ${itemsByCategory[cat].length > 0 
+                                    ? itemsByCategory[cat].map(item => 
+                                        `<div class="tier-item">${item.logo?.company_name || 'Logo #' + item.logo_id}</div>`
+                                    ).join('')
+                                    : '<div class="tier-item" style="opacity: 0.5;">Vide</div>'
+                                }
+                            </div>
+                        </div>
+                    `).join('')}
+                `;
+
+                document.getElementById('payment-warning').style.display = 
+                    tierList.is_paid ? 'none' : 'block';
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        async function addTierListItem() {
+            const logoId = parseInt(document.getElementById('item-logo-id').value);
+            const category = document.getElementById('item-category').value;
+            const position = parseInt(document.getElementById('item-position').value);
+
+            try {
+                await apiCall('/tierlists/me/items', 'POST', {
+                    logo_id: logoId,
+                    category,
+                    position
+                });
+                showAlert('Item ajouté à la tier list !', 'success');
+                loadTierList();
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        // PAYMENT FUNCTIONS
+        async function createPaymentIntent() {
+            try {
+                // Get tier list first
+                const tierList = await apiCall('/tierlists/me');
+                const data = await apiCall(`/payments/create-intent?tier_list_id=${tierList.id}`, 'POST');
+                
+                currentPaymentIntentId = data.payment_intent_id;
+                
+                document.getElementById('payment-details').classList.remove('hidden');
+                document.getElementById('payment-info').textContent = JSON.stringify(data, null, 2);
+                
+                showAlert('Paiement créé ! Cliquez sur "Confirmer" pour simuler le paiement', 'success');
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        async function confirmPayment() {
+            if (!currentPaymentIntentId) {
+                showAlert('Créez d\'abord un paiement', 'warning');
+                return;
+            }
+
+            try {
+                await apiCall(`/payments/confirm?payment_intent_id=${currentPaymentIntentId}`, 'POST');
+                showAlert('✅ Paiement confirmé ! Votre tier list est débloquée', 'success');
+                loadTierList();
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        // EXPORT FUNCTIONS
+        async function exportPDF() {
+            const tierListId = parseInt(document.getElementById('export-tierlist-id').value);
+
+            try {
+                const data = await apiCall('/exports/pdf', 'POST', {
+                    tier_list_id: tierListId
+                });
+                
+                document.getElementById('export-result').classList.remove('hidden');
+                document.getElementById('export-details').innerHTML = `
+                    <div class="user-info">
+                        <p><strong>Fichier:</strong> ${data.file_name}</p>
+                        <p><strong>Créé le:</strong> ${new Date(data.created_at).toLocaleString('fr-FR')}</p>
+                        <a href="${data.s3_url}" target="_blank" style="
+                            display: inline-block;
+                            margin-top: 10px;
+                            padding: 10px 20px;
+                            background: #667eea;
+                            color: white;
+                            text-decoration: none;
+                            border-radius: 8px;
+                        ">📥 Télécharger le PDF</a>
+                    </div>
+                `;
+                
+                showAlert('PDF exporté avec succès !', 'success');
+            } catch (error) {
+                console.error(error);
+            }
+        }
+    </script>
+</body>
+</html>
