@@ -162,6 +162,20 @@ class PDFGeneratorService:
         elements.append(Paragraph(stats_text, stats_style))
         elements.append(Spacer(1, 0.5*cm))
         
+        # Download all logos first
+        async with httpx.AsyncClient() as client:
+            for category in ['S', 'A', 'B', 'C', 'D']:
+                items = tier_data.get(category, [])
+                for item in items:
+                    logo_url = item.get('logo_url', '')
+                    if logo_url:
+                        try:
+                            response = await client.get(logo_url, timeout=10.0)
+                            if response.status_code == 200:
+                                item['logo_data'] = response.content
+                        except Exception:
+                            item['logo_data'] = None
+        
         # Add each tier with modern design
         for category in ['S', 'A', 'B', 'C', 'D']:
             items = tier_data.get(category, [])
@@ -196,23 +210,47 @@ class PDFGeneratorService:
             
             # Items in a nice table
             if items:
-                # Create table data with numbering
+                # Create table data with logos
                 table_data = []
                 for idx, item in enumerate(items, 1):
                     company_name = item.get('company_name', 'Unknown')
-                    row = [
-                        Paragraph(f"<b>{idx}.</b>", ParagraphStyle('Num', parent=styles['Normal'], fontSize=11)),
-                        Paragraph(company_name, ParagraphStyle('Company', parent=styles['Normal'], fontSize=11))
-                    ]
+                    logo_data = item.get('logo_data')
+                    
+                    # Try to add logo image
+                    logo_element = None
+                    if logo_data:
+                        try:
+                            logo_buffer = BytesIO(logo_data)
+                            logo_img = Image(logo_buffer, width=1.5*cm, height=1.5*cm)
+                            logo_element = logo_img
+                        except Exception:
+                            # If logo processing fails, use None
+                            logo_element = None
+                    
+                    # Create row with number, logo, and company name
+                    if logo_element:
+                        row = [
+                            Paragraph(f"<b>{idx}.</b>", ParagraphStyle('Num', parent=styles['Normal'], fontSize=11)),
+                            logo_element,
+                            Paragraph(company_name, ParagraphStyle('Company', parent=styles['Normal'], fontSize=11))
+                        ]
+                    else:
+                        # Fallback to just name if logo not available
+                        row = [
+                            Paragraph(f"<b>{idx}.</b>", ParagraphStyle('Num', parent=styles['Normal'], fontSize=11)),
+                            Paragraph("", styles['Normal']),  # Empty cell for logo
+                            Paragraph(company_name, ParagraphStyle('Company', parent=styles['Normal'], fontSize=11))
+                        ]
                     table_data.append(row)
                 
-                items_table = Table(table_data, colWidths=[1*cm, doc.width - 1*cm])
+                items_table = Table(table_data, colWidths=[1*cm, 2*cm, doc.width - 3*cm])
                 items_table.setStyle(TableStyle([
                     ('BACKGROUND', (0, 0), (-1, -1), colors.white),
                     ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#BDC3C7')),
                     ('ROUNDEDCORNERS', [5, 5, 5, 5]),
                     ('ALIGN', (0, 0), (0, -1), 'CENTER'),
-                    ('ALIGN', (1, 0), (1, -1), 'LEFT'),
+                    ('ALIGN', (1, 0), (1, -1), 'CENTER'),
+                    ('ALIGN', (2, 0), (2, -1), 'LEFT'),
                     ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
                     ('TOPPADDING', (0, 0), (-1, -1), 8),
                     ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
